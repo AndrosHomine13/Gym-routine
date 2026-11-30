@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Powermoves &amp; Gym Tracker Pro</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base oscura atlética */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #060913;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Ocultar flechas nativas de inputs numéricos */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Resplandores temáticos: Cyan (descanso), Violeta (por tiempo), Coral/Pink (superserie), Esmeralda (completado) */
+    .glow-cyan {
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.28);
+    }
+    .glow-violet {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+    }
+    .glow-superset {
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.32);
+    }
+
+    /* Animación entrada barra flotante inferior */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animación suave para modales */
+    @keyframes modalIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .animate-modal-in {
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-36 selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- ==================== ENCABEZADO STICKY ==================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <!-- Fila 1: Título, Subtítulo, Badge Semana Editable y Botones -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-cyan-400 to-violet-500 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-cyan-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-sm sm:text-base font-black tracking-tight text-white truncate">
+                Powermoves &amp; Gym <span class="text-cyan-400">Tracker Pro</span>
+              </h1>
+              <!-- Badge Semana clickable para editar manualmente -->
+              <button
+                id="btnEditWeekBadge"
+                type="button"
+                title="Toca para editar el número de semana"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition active:scale-95"
+              >
+                <span>Semana <span id="weekNumberText">2</span></span>
+                <svg class="w-2.5 h-2.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+              Breaking 7–9 AM • <span class="text-cyan-300 font-semibold">Pesas 10 AM (45–55 min)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones táctiles de control superior -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Abrir Temporizador de Descanso manual -->
+          <button id="btnOpenRestTimer" type="button" title="Abrir temporizador de descanso" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-cyan-400 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"></path>
+            </svg>
+          </button>
+
+          <!-- Botón + Nueva Semana -->
+          <button id="btnNewWeek" type="button" title="Iniciar Nueva Semana" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 hover:text-emerald-400 transition flex items-center gap-1 active:scale-95">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span class="hidden sm:inline">Nueva Semana</span>
+            <span class="sm:hidden">Sem</span>
+          </button>
+
+          <!-- Botón Backup / Exportar -->
+          <button id="btnExport" type="button" title="Backup y Exportar Progreso" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 hover:text-cyan-400 transition flex items-center gap-1.5 active:scale-95">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="hidden sm:inline">Backup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila 2: Barras de Progreso (Hoy y Semana Completa) -->
+      <div class="grid grid-cols-2 gap-3 mt-2.5">
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="flex justify-between items-center text-[11px] mb-1">
+            <span class="text-slate-400 font-medium">Progreso Hoy</span>
+            <span id="dailyProgressText" class="font-extrabold text-cyan-400 tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="dailyProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1.5">
+          <div class="flex justify-between items-center text-[11px] mb-1">
+            <span class="text-slate-400 font-medium">Progreso Semanal</span>
+            <span id="weeklyProgressText" class="font-extrabold text-amber-400 tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="weeklyProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Navegación Rápida entre los 6 Días (Lun a Sáb) -->
+      <nav id="daySelector" aria-label="Días de entrenamiento" class="grid grid-cols-6 gap-1.5 mt-2.5">
+        <!-- Renderizado dinámico mediante JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Bloque 1: Toggle Modo Readaptación 75–80% -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 transition-all" id="readaptationCard">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-bold text-white truncate">Modo Readaptación 75–80%</h2>
+            <p class="text-[11px] text-slate-400 truncate">Calculadora rápida de carga segura si vienes cargado de giros</p>
+          </div>
+        </div>
+
+        <!-- Switch Táctil -->
+        <button id="toggleReadaptation" type="button" role="switch" aria-checked="false" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-800 transition-colors duration-200 ease-in-out focus:outline-none">
+          <span id="toggleReadaptationKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-slate-300 shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+        </button>
+      </div>
+
+      <!-- Barra calculadora desplegable cuando está activo -->
+      <div id="readaptationDetails" class="hidden mt-3 pt-3 border-t border-amber-500/25 space-y-2.5">
+        <p class="text-xs text-amber-200/90 leading-relaxed bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5">
+          <strong class="text-amber-400">Autorregulación post-breaking:</strong> Si entrenaste <em>airflares</em> o <em>90s</em> muy intenso de 7 a 9 AM, trabaja al <strong>75–80%</strong> dejando 2–3 reps en recámara y usa <strong class="text-white">-1 serie</strong> si sientes fatiga en hombro o muñeca.
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
+          <label for="calcHabitualWeight" class="text-xs font-semibold text-slate-300">
+            Calculadora rápida (kg habituales):
+          </label>
+          <div class="flex items-center gap-2">
+            <input id="calcHabitualWeight" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Ej. 20" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-sm font-bold text-white focus:border-amber-400 focus:outline-none tabular-nums" />
+            <div id="calcResultBadge" class="text-xs font-extrabold text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2.5 py-1.5 rounded-lg tabular-nums">
+              75–80%: -- kg
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloque 2: Checklist Colapsable Ventana Post-Breaking & Calentamiento Articular -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden">
+      <button id="btnTogglePreChecklist" type="button" aria-expanded="true" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+          <div class="min-w-0">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200 truncate">
+              Ventana Post-Breaking (9:00–10:00 AM) &amp; Calentamiento Articular
+            </h3>
+            <p class="text-[11px] text-slate-400 truncate">Rehidratación, energía rápida, manguito rotador y muñecas</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="preCheckBadge" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-800 text-slate-300 tabular-nums">
+            0/4
+          </span>
+          <svg id="preCheckChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </button>
+
+      <div id="preWorkoutChecklistBody" class="px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 space-y-2">
+        <!-- Item 0 -->
+        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition select-none">
+          <input type="checkbox" data-precheck="0" class="precheck-input sr-only peer" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-slate-600 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 flex items-center justify-center transition shrink-0">
+            <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-xs sm:text-sm text-slate-300 peer-checked:text-slate-500 peer-checked:line-through leading-snug">
+            <strong>Electrolitos + agua:</strong> rehidrátate al terminar breaking para evitar calambres y caída de fuerza.
+          </span>
+        </label>
+
+        <!-- Item 1 -->
+        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition select-none">
+          <input type="checkbox" data-precheck="1" class="precheck-input sr-only peer" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-slate-600 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 flex items-center justify-center transition shrink-0">
+            <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-xs sm:text-sm text-slate-300 peer-checked:text-slate-500 peer-checked:line-through leading-snug">
+            <strong>Carbohidratos rápidos + proteína ligera:</strong> 1–2 bananos con yogur griego o batido ligero.
+          </span>
+        </label>
+
+        <!-- Item 2 -->
+        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition select-none">
+          <input type="checkbox" data-precheck="2" class="precheck-input sr-only peer" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-slate-600 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 flex items-center justify-center transition shrink-0">
+            <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-xs sm:text-sm text-slate-300 peer-checked:text-slate-500 peer-checked:line-through leading-snug">
+            <strong>2 × 15 rotaciones externas de hombro</strong> en polea ligera o banda antes de cargar peso.
+          </span>
+        </label>
+
+        <!-- Item 3 -->
+        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition select-none">
+          <input type="checkbox" data-precheck="3" class="precheck-input sr-only peer" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-slate-600 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 flex items-center justify-center transition shrink-0">
+            <svg class="w-3.5 h-3.5 text-slate-950 opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-xs sm:text-sm text-slate-300 peer-checked:text-slate-500 peer-checked:line-through leading-snug">
+            <strong>Calentamiento de extensores y flexores de muñeca</strong> (círculos, apoyo suave palma y dorso).
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Bloque 3: Banner Resumen de la Sesión del Día -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-900/80 border border-slate-800 rounded-2xl p-4 relative overflow-hidden">
+      <div class="absolute -right-6 -top-6 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-6 -bottom-6 w-32 h-32 bg-violet-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="flex items-start justify-between gap-3 relative">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span id="dayBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+              LUNES
+            </span>
+            <span id="dayTimedBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/35">
+              ⏱️ Hold Timer
+            </span>
+            <span id="daySupersetBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">
+              🔥 Superserie
+            </span>
+          </div>
+          <h2 id="dayTitle" class="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
+            Empuje A
+          </h2>
+          <p id="daySubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Soporte unilateral y serrato
+          </p>
+        </div>
+
+        <div class="text-right shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2">
+          <div id="daySetsCounter" class="text-sm font-black text-white tabular-nums">0 / 25</div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">series hoy</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloque 4: Lista de Ejercicios del Día -->
+    <section id="exercisesContainer" class="space-y-4" aria-label="Ejercicios del día">
+      <!-- Renderizado dinámico mediante JS -->
+    </section>
+
+    <!-- Bloque 5: Bitácora General de la Sesión -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-2">
+        <label for="dayNotesInput" class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Notas de Sesión &amp; Sensaciones en Breaking
+        </label>
+        <span id="notesSavedStatus" class="text-[11px] font-bold text-emerald-400 opacity-0 transition-opacity">Guardado ✓</span>
+      </div>
+      <textarea id="dayNotesInput" rows="2" placeholder="Ej. La superserie de cadera dejó el straddle súper activo; subí peso en Press Arnold..." class="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-cyan-400 focus:outline-none p-3 text-xs sm:text-sm text-slate-200 placeholder-slate-500 resize-none"></textarea>
+    </section>
+
+  </main>
+
+  <!-- ==================== BARRA FLOTANTE INFERIOR: TEMPORIZADOR DE DESCANSO ENTRE SERIES ==================== -->
+  <div id="restTimerBar" class="hidden fixed bottom-0 inset-x-0 z-40 p-3 animate-slide-up">
+    <div id="restTimerCard" class="max-w-2xl mx-auto bg-slate-900/95 backdrop-blur-xl border border-cyan-500/50 rounded-2xl p-3.5 shadow-2xl glow-cyan">
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2.5">
+        <div id="restProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="restStatusDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <p id="restExerciseLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400 truncate">
+              Descanso entre series
+            </p>
+          </div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="restDisplay" class="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
+              01:30
+            </span>
+            <span id="restFinishedBadge" class="hidden text-xs font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 animate-bounce">
+              ¡A DARLE! ⚡
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnRestMinus15" type="button" class="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition">
+            -15s
+          </button>
+          <button id="btnRestPlus15" type="button" class="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 active:scale-95 transition">
+            +15s
+          </button>
+          <button id="btnRestToggle" type="button" aria-label="Pausar o reanudar descanso" class="p-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold active:scale-95 transition">
+            <svg id="iconRestPause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+            <svg id="iconRestPlay" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+          <button id="btnRestSkip" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-xs font-extrabold text-slate-200 hover:text-rose-300 active:scale-95 transition">
+            Saltar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: + NUEVA SEMANA / EDITAR SEMANA ==================== -->
+  <div id="modalNewWeek" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-modal-in">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Gestión de Semana</h3>
+          <p class="text-xs text-slate-400">Doble progresión continua sin perder tus marcas</p>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Pulsa <strong class="text-emerald-400">Iniciar Semana <span id="nextWeekNumberPreview">3</span></strong> para desmarcar todos los checks de series y el checklist post-breaking.
+        <span class="block mt-1.5 text-cyan-300 font-semibold">
+          ✓ Tus pesos (kg), tiempos personalizados de hold y notas se mantienen guardados.
+        </span>
+      </p>
+
+      <!-- Ajuste manual del número de semana -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+        <label for="inputManualWeekNumber" class="text-xs font-bold text-slate-300">
+          Número de semana actual:
+        </label>
+        <div class="flex items-center gap-1.5">
+          <input id="inputManualWeekNumber" type="number" min="1" max="99" class="w-16 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-sm font-black text-amber-300 focus:border-amber-400 focus:outline-none tabular-nums" />
+          <button id="btnSaveManualWeek" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            Fijar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelNewWeek" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
+          Cancelar
+        </button>
+        <button id="btnConfirmNewWeek" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:opacity-95 text-xs font-extrabold text-slate-950 transition">
+          + Iniciar Semana <span id="nextWeekBtnNum">3</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BACKUP / EXPORTAR E IMPORTAR ==================== -->
+  <div id="modalExport" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col animate-modal-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Backup &amp; Resumen Semanal</h3>
+          <p class="text-xs text-slate-400">Copia tu progreso en texto plano o exporta/importa .JSON</p>
+        </div>
+        <button id="btnCloseExport" type="button" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <textarea id="exportSummaryText" readonly rows="10" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs font-mono text-slate-300 focus:outline-none resize-none"></textarea>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button id="btnCopySummary" type="button" class="px-4 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Copiar Resumen Texto
+        </button>
+
+        <button id="btnDownloadJson" type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Exportar JSON
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">¿Restaurar un archivo .JSON previo?</span>
+        <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 cursor-pointer transition">
+          Importar JSON
+          <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICACIÓN TOAST FLOTANTE ==================== -->
+  <div id="toastNotification" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 border border-cyan-500/60 text-xs font-bold text-white shadow-2xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+    <span id="toastMessage">Guardado</span>
+  </div>
+
+  <!-- ==================== LÓGICA COMPLETA DE LA APLICACIÓN ==================== -->
+  <script>
+    /**
+     * CLAVE INDEPENDIENTE DE ALMACENAMIENTO LOCAL
+     */
+    const STORAGE_KEY = 'powermoves_tracker_pro_v2';
+
+    /**
+     * RUTINA EXACTA DE 6 DÍAS (SELECCIONES 1.B, 2.A, 3.B, 4.A + SUPERSERIE MIÉRCOLES)
+     */
+    const ROUTINE_TEMPLATE = [
+      {
+        id: 'lunes',
+        short: 'Lun',
+        name: 'LUNES',
+        title: 'Empuje A (Soporte unilateral y serrato)',
+        subtitle: 'Fuerza de empuje, Press Arnold unilateral, Serratus Punch y muñecas',
+        exercises: [
+          {
+            id: 'lun_1',
+            name: 'Press banca plano (barra o mancuernas)',
+            setsCount: 4,
+            targetReps: '6–8',
+            restSeconds: 105,
+            badges: [],
+            cue: 'Potencia de empuje horizontal; escápulas retraídas y control en bajada.'
+          },
+          {
+            id: 'lun_2',
+            name: 'Press inclinado con mancuernas',
+            setsCount: 3,
+            targetReps: '8–10',
+            restSeconds: 90,
+            badges: [],
+            cue: 'Fuerza en ángulo de apoyo inclinado sin bloquear hombros.'
+          },
+          {
+            id: 'lun_3',
+            name: 'Press Arnold unilateral con mancuerna',
+            setsCount: 3,
+            targetReps: '8–10 / brazo',
+            restSeconds: 75,
+            badges: ['NUEVO'],
+            cue: 'Inicia con palma hacia ti y rota al subir; protege manguito y estabiliza recepciones de airflares.'
+          },
+          {
+            id: 'lun_4',
+            name: 'Elevaciones laterales con mancuernas',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Resistencia del deltoide lateral sin balancear el torso.'
+          },
+          {
+            id: 'lun_5',
+            name: 'Extensión de tríceps en polea (cuerda)',
+            setsCount: 3,
+            targetReps: '10–12',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Bloqueo sólido de codo en apoyos y transiciones.'
+          },
+          {
+            id: 'lun_6',
+            name: 'Serratus Punch con mancuernas en banco plano',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 45,
+            badges: ['NUEVO'],
+            cue: 'Codos 100% bloqueados; empuja los nudillos al techo despegando hombros del banco para aislar el serrato.'
+          },
+          {
+            id: 'lun_7',
+            name: 'Planche Lean (inclinación hacia adelante)',
+            setsCount: 3,
+            targetReps: '20s',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 20,
+            badges: ['POR TIEMPO'],
+            cue: 'Protracción escapular máxima y dedos abiertos cargando peso hacia adelante.'
+          },
+          {
+            id: 'lun_8',
+            name: 'Flexiones de muñeca sobre nudillos / Palma a dedos (Wrist Pulses)',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 45,
+            badges: ['MUÑECAS'],
+            cue: 'Blindaje de muñecas bajo carga de empuje; baja controlado.'
+          }
+        ]
+      },
+      {
+        id: 'martes',
+        short: 'Mar',
+        name: 'MARTES',
+        title: 'Tirón A (Espalda, manguito rotador y muñecas)',
+        subtitle: 'Tracción dorsal, salud escapular y descompresión en barra',
+        exercises: [
+          {
+            id: 'mar_1',
+            name: 'Jalón al pecho (agarre prono ancho)',
+            setsCount: 4,
+            targetReps: '8–10',
+            restSeconds: 90,
+            badges: [],
+            cue: 'Fuerza dorsal para jalar la cadera en giros y windmills.'
+          },
+          {
+            id: 'mar_2',
+            name: 'Remo sentado en polea (agarre neutro)',
+            setsCount: 3,
+            targetReps: '10–12',
+            restSeconds: 75,
+            badges: [],
+            cue: 'Retracción escapular limpia y postura firme.'
+          },
+          {
+            id: 'mar_3',
+            name: 'Face pull en polea alta',
+            setsCount: 3,
+            targetReps: '15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Blindaje del manguito rotador y deltoide posterior frente a impactos.'
+          },
+          {
+            id: 'mar_4',
+            name: 'Curl de bíceps con barra',
+            setsCount: 3,
+            targetReps: '8–10',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Fuerza de flexión y protección del tendón distal.'
+          },
+          {
+            id: 'mar_5',
+            name: 'Curl inclinado con mancuernas',
+            setsCount: 3,
+            targetReps: '10–12',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Estabilidad del bíceps con el hombro en extensión.'
+          },
+          {
+            id: 'mar_6',
+            name: 'Extensión de muñeca con mancuerna ligera (antebrazo apoyado)',
+            setsCount: 2,
+            targetReps: '15–20',
+            restSeconds: 45,
+            badges: ['MUÑECAS'],
+            cue: 'Equilibra la sobrecarga de apoyar todo el peso sobre las manos.'
+          },
+          {
+            id: 'mar_7',
+            name: 'Rotación externa de hombro + Dead Hang activo en barra',
+            setsCount: 3,
+            targetReps: '25s',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 25,
+            badges: ['POR TIEMPO'],
+            cue: 'Cuelgue activo bajando escápulas (sin soltar hombros) para descomprimir columna y hombros.'
+          }
+        ]
+      },
+      {
+        id: 'miercoles',
+        short: 'Mié',
+        name: 'MIÉRCOLES',
+        title: 'Pierna Funcional, Superserie Cadera & Compresión',
+        subtitle: 'Potencia explosiva ágil, superserie Abductor+Aductor y compresión',
+        exercises: [
+          {
+            id: 'mie_1',
+            name: 'Sentadilla Goblet profunda o Prensa inclinada',
+            setsCount: 3,
+            targetReps: '8–10',
+            restSeconds: 90,
+            badges: [],
+            cue: 'Sube explosivo y baja controlado; sin llegar al fallo para no ganar peso muerto en piernas.'
+          },
+          {
+            id: 'mie_2',
+            name: 'Curl femoral (tumbado o sentado)',
+            setsCount: 3,
+            targetReps: '12',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Protección de rodilla e isquios en sweeps y caídas.'
+          },
+          {
+            id: 'mie_3',
+            name: 'SUPERSERIE: Abductor + Aductor en máquina',
+            setsCount: 3,
+            targetReps: '15 abrir + 15 cerrar',
+            restSeconds: 45,
+            isSuperset: true,
+            badges: ['SUPERSERIE'],
+            weightPlaceholder: 'Abd / Adu (kg)',
+            cue: 'Haz 15 reps abriendo (straddle activo) y pasa SIN descanso a 15 reps cerrando (impulso de barrido en flares). No llegues al fallo en aductor.'
+          },
+          {
+            id: 'mie_4',
+            name: 'Elevaciones de piernas colgado en barra (Toes-to-bar)',
+            setsCount: 3,
+            targetReps: '10–12',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Compresión total de abdomen y flexores de cadera sin balanceo.'
+          },
+          {
+            id: 'mie_5',
+            name: 'Limpiaparabrisas (Windshield wipers en suelo o colgado)',
+            setsCount: 3,
+            targetReps: '8–10 / lado',
+            restSeconds: 45,
+            badges: [],
+            cue: 'Control rotacional para windmills, halos y barrels.'
+          },
+          {
+            id: 'mie_6',
+            name: 'Soporte de muñecas en dorso + Giros Halo con disco ligero',
+            setsCount: 3,
+            targetReps: '20s',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 20,
+            badges: ['POR TIEMPO', 'MUÑECAS'],
+            cue: 'Carga suave sobre el dorso de las manos para rango extremo de muñeca + movilidad escapular.'
+          }
+        ]
+      },
+      {
+        id: 'jueves',
+        short: 'Jue',
+        name: 'JUEVES',
+        title: 'Empuje B (Resistencia bajo fatiga y bloqueo)',
+        subtitle: 'Aguante en rondas largas, L-Sit y equilibrio invertido Handstand',
+        exercises: [
+          {
+            id: 'jue_1',
+            name: 'Press inclinado con mancuernas',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 75,
+            badges: [],
+            cue: 'Resistencia muscular para rondas largas y transiciones.'
+          },
+          {
+            id: 'jue_2',
+            name: 'Fondos en paralelas o máquina',
+            setsCount: 3,
+            targetReps: '10–12',
+            restSeconds: 75,
+            badges: [],
+            cue: 'Fuerza de empuje con depresión escapular firme.'
+          },
+          {
+            id: 'jue_3',
+            name: 'Aperturas en poleas o máquina',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Control pectoral al pasar el peso de un brazo a otro.'
+          },
+          {
+            id: 'jue_4',
+            name: 'Elevaciones laterales en polea baja',
+            setsCount: 4,
+            targetReps: '15',
+            restSeconds: 45,
+            badges: [],
+            cue: 'Tensión constante en hombro lateral.'
+          },
+          {
+            id: 'jue_5',
+            name: 'Tríceps copa encima de la cabeza',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Estabilidad del brazo extendido sobre la cabeza en 90s y airflares.'
+          },
+          {
+            id: 'jue_6',
+            name: 'L-Sit Hold (en paralelas, suelo o colgado)',
+            setsCount: 3,
+            targetReps: '20s',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 20,
+            badges: ['POR TIEMPO'],
+            cue: 'Isometría pura de compresión y empuje escapular hacia abajo.'
+          },
+          {
+            id: 'jue_7',
+            name: 'Handstand Hold contra pared (o Pike Shoulder Hold)',
+            setsCount: 3,
+            targetReps: '25s',
+            restSeconds: 60,
+            timed: true,
+            defaultSeconds: 25,
+            badges: ['POR TIEMPO'],
+            cue: 'Empuja el suelo lejos con los hombros y controla el equilibrio con las yemas de los dedos.'
+          }
+        ]
+      },
+      {
+        id: 'viernes',
+        short: 'Vie',
+        name: 'VIERNES',
+        title: 'Tirón B (Dorsal-serrato, deltoide posterior y antebrazo)',
+        subtitle: 'Conexión dorsal-serrato, Peck-Deck inverso y agarre fuerte',
+        exercises: [
+          {
+            id: 'vie_1',
+            name: 'Jalón al pecho (agarre supino o estrecho)',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 75,
+            badges: [],
+            cue: 'Resistencia dorsal y de brazos bajo fatiga.'
+          },
+          {
+            id: 'vie_2',
+            name: 'Remo unilateral con mancuerna o máquina',
+            setsCount: 3,
+            targetReps: '12 / brazo',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Simetría y control anti-rotación del tronco.'
+          },
+          {
+            id: 'vie_3',
+            name: 'Pullover en polea alta con cuerda (brazos semi-rectos)',
+            setsCount: 3,
+            targetReps: '15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Conexión directa dorsal-serrato para lanzar flares con potencia.'
+          },
+          {
+            id: 'vie_4',
+            name: 'Peck-Deck inverso (pájaros en máquina) con pausa isométrica',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 45,
+            badges: ['NUEVO'],
+            cue: 'Abre controlado y sostén 2 segundos en máxima apertura; blinda deltoide posterior y postura sin balanceos.'
+          },
+          {
+            id: 'vie_5',
+            name: 'Curl martillo con mancuernas',
+            setsCount: 3,
+            targetReps: '12–15',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Fortalece braquiorradial y estabiliza codo y muñeca.'
+          },
+          {
+            id: 'vie_6',
+            name: 'Curl de muñeca + pronación/supinación con mancuerna ligera',
+            setsCount: 2,
+            targetReps: '15',
+            restSeconds: 45,
+            badges: ['MUÑECAS'],
+            cue: 'Resistencia articular completa de antebrazo y muñeca.'
+          }
+        ]
+      },
+      {
+        id: 'sabado',
+        short: 'Sáb',
+        name: 'SÁBADO',
+        title: 'Pierna Explosiva, Straddle & Estabilidad',
+        subtitle: 'Elasticidad activa, Long-Lever Plank y control unilateral',
+        exercises: [
+          {
+            id: 'sab_1',
+            name: 'Peso muerto rumano con mancuernas',
+            setsCount: 3,
+            targetReps: '10',
+            restSeconds: 90,
+            badges: [],
+            cue: 'Fuerza y estiramiento activo de isquios (mejora apertura pike/straddle).'
+          },
+          {
+            id: 'sab_2',
+            name: 'Sentadilla búlgara (peso corporal o mancuernas ligeras)',
+            setsCount: 3,
+            targetReps: '10 / pierna',
+            restSeconds: 60,
+            badges: [],
+            cue: 'Equilibrio, movilidad de cadera y potencia unilateral.'
+          },
+          {
+            id: 'sab_3',
+            name: 'Elevaciones de piernas sentado en straddle (compresión cadera)',
+            setsCount: 3,
+            targetReps: '12 / lado',
+            restSeconds: 45,
+            badges: [],
+            cue: 'Sentado en V abierta con manos adelante en el suelo, eleva las piernas sin inclinarte atrás; evita que bajen en flares.'
+          },
+          {
+            id: 'sab_4',
+            name: 'Long-Lever Plank (plancha con codos adelantados)',
+            setsCount: 3,
+            targetReps: '30s',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 30,
+            badges: ['NUEVO', 'POR TIEMPO'],
+            cue: 'Adelanta los codos 15–20 cm frente a los hombros y aprieta glúteos/abdomen al máximo; tensión anti-extensión para giros continuos.'
+          },
+          {
+            id: 'sab_5',
+            name: 'Press Pallof en polea',
+            setsCount: 3,
+            targetReps: '12 / lado',
+            restSeconds: 45,
+            badges: [],
+            cue: 'Estabilidad del core frente a fuerzas centrífugas en giros.'
+          },
+          {
+            id: 'sab_6',
+            name: 'Plancha lateral con elevación de cadera (unilateral)',
+            setsCount: 3,
+            targetReps: '25s / lado',
+            restSeconds: 45,
+            timed: true,
+            defaultSeconds: 25,
+            badges: ['POR TIEMPO'],
+            cue: 'Estabilidad unilateral de hombro y muñeca para apoyos a una mano.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ESTADO GLOBAL PERSISTIDO EN LOCALSTORAGE ('powermoves_tracker_pro_v2')
+     */
+    let appState = {
+      selectedDayId: detectCurrentDayId(),
+      weekNumber: 2,
+      readaptationMode: false,
+      preChecklistOpen: true,
+      days: {}
+    };
+
+    /**
+     * ESTADO DEL CRONÓMETRO INTEGRADO DE HOLD (VIOLETA)
+     */
+    let holdTimerState = {
+      activeExId: null,
+      dayId: null,
+      phase: 'idle', // 'idle' | 'prep' | 'hold' | 'finished'
+      remainingSeconds: 0,
+      totalSeconds: 0,
+      isRunning: false,
+      intervalId: null
+    };
+
+    /**
+     * ESTADO DEL TEMPORIZADOR FLOTANTE DE DESCANSO (CYAN)
+     */
+    let restTimerState = {
+      intervalId: null,
+      totalSeconds: 90,
+      remainingSeconds: 90,
+      isRunning: false,
+      label: 'Descanso entre series'
+    };
+
+    /**
+     * DETECTA EL DÍA DE LA SEMANA ACTUAL (Lun–Sáb; Dom -> Lunes)
+     */
+    function detectCurrentDayId() {
+      const jsDay = new Date().getDay();
+      const map = {
+        1: 'lunes',
+        2: 'martes',
+        3: 'miercoles',
+        4: 'jueves',
+        5: 'viernes',
+        6: 'sabado',
+        0: 'lunes'
+      };
+      return map[jsDay] || 'lunes';
+    }
+
+    /**
+     * CARGA Y NORMALIZA EL ESTADO DESDE LOCALSTORAGE
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.weekNumber = typeof parsed.weekNumber === 'number' ? parsed.weekNumber : 2;
+          appState.readaptationMode = Boolean(parsed.readaptationMode);
+          appState.preChecklistOpen = parsed.preChecklistOpen !== undefined ? Boolean(parsed.preChecklistOpen) : true;
+          appState.days = parsed.days || {};
+        }
+      } catch (err) {
+        console.error('Error leyendo localStorage:', err);
+      }
+
+      ROUTINE_TEMPLATE.forEach(day => {
+        if (!appState.days[day.id]) {
+          appState.days[day.id] = {
+            preChecks: [false, false, false, false],
+            notes: '',
+            exercises: {}
+          };
+        }
+        const dObj = appState.days[day.id];
+        if (!Array.isArray(dObj.preChecks) || dObj.preChecks.length < 4) {
+          dObj.preChecks = [
+            Boolean(dObj.preChecks?.[0]),
+            Boolean(dObj.preChecks?.[1]),
+            Boolean(dObj.preChecks?.[2]),
+            Boolean(dObj.preChecks?.[3])
+          ];
+        }
+        if (typeof dObj.notes !== 'string') dObj.notes = '';
+        if (!dObj.exercises) dObj.exercises = {};
+
+        day.exercises.forEach(ex => {
+          if (!dObj.exercises[ex.id]) {
+            dObj.exercises[ex.id] = {
+              sets: Array.from({ length: ex.setsCount }, () => ({
+                weight: '',
+                reps: ex.targetReps,
+                done: false
+              })),
+              note: '',
+              cueOpen: Boolean(ex.isSuperset || (ex.badges && ex.badges.includes('NUEVO'))),
+              holdSeconds: ex.timed ? ex.defaultSeconds : null,
+              prepEnabled: true,
+              autoCheckEnabled: true
+            };
+          } else {
+            const exState = dObj.exercises[ex.id];
+            if (!Array.isArray(exState.sets) || exState.sets.length === 0) {
+              exState.sets = Array.from({ length: ex.setsCount }, () => ({
+                weight: '',
+                reps: ex.targetReps,
+                done: false
+              }));
+            }
+            if (typeof exState.note !== 'string') exState.note = '';
+            if (typeof exState.cueOpen !== 'boolean') {
+              exState.cueOpen = Boolean(ex.isSuperset || (ex.badges && ex.badges.includes('NUEVO')));
+            }
+            if (ex.timed) {
+              if (typeof exState.holdSeconds !== 'number' || exState.holdSeconds < 5) {
+                exState.holdSeconds = ex.defaultSeconds;
+              }
+              if (typeof exState.prepEnabled !== 'boolean') exState.prepEnabled = true;
+              if (typeof exState.autoCheckEnabled !== 'boolean') exState.autoCheckEnabled = true;
+            }
+          }
+        });
+      });
+
+      saveState();
+    }
+
+    /**
+     * GUARDA EL ESTADO EN LOCALSTORAGE
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          weekNumber: appState.weekNumber,
+          readaptationMode: appState.readaptationMode,
+          preChecklistOpen: appState.preChecklistOpen,
+          days: appState.days
+        }));
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+      }
+    }
+
+    /**
+     * TOAST FLOTANTE DE CONFIRMACIÓN
+     */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    /**
+     * ESCAPA CARACTERES HTML PARA ATRIBUTOS
+     */
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /**
+     * ==================== AUDIO WEB AUDIO API ====================
+     */
+    function playToneSequence(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+
+        if (type === 'prepTick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.13);
+        } else if (type === 'holdStart') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.24, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.23);
+        } else if (type === 'complete') {
+          const freqs = [784, 987.77, 1318.51];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.14);
+            gain.gain.setValueAtTime(0.24, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.17);
+          });
+        }
+      } catch (e) {
+        // Ignorar si el navegador bloquea audio sin interacción
+      }
+    }
+
+    /**
+     * CALCULA PROGRESO DIARIO Y SEMANAL
+     */
+    function calculateProgress() {
+      let weeklyTotal = 0;
+      let weeklyDone = 0;
+      const perDay = {};
+
+      ROUTINE_TEMPLATE.forEach(day => {
+        const dData = appState.days[day.id];
+        let dTotal = 0;
+        let dDone = 0;
+
+        day.exercises.forEach(ex => {
+          const sets = dData.exercises[ex.id]?.sets || [];
+          sets.forEach(s => {
+            dTotal++;
+            weeklyTotal++;
+            if (s.done) {
+              dDone++;
+              weeklyDone++;
+            }
+          });
+        });
+
+        perDay[day.id] = {
+          total: dTotal,
+          done: dDone,
+          percent: dTotal > 0 ? Math.round((dDone / dTotal) * 100) : 0
+        };
+      });
+
+      return {
+        perDay,
+        weeklyPercent: weeklyTotal > 0 ? Math.round((weeklyDone / weeklyTotal) * 100) : 0
+      };
+    }
+
+    /**
+     * RENDERIZA BARRAS DE PROGRESO Y PESTAÑAS DE DÍAS
+     */
+    function renderHeaderAndTabs() {
+      const { perDay, weeklyPercent } = calculateProgress();
+      const todayStats = perDay[appState.selectedDayId] || { total: 0, done: 0, percent: 0 };
+
+      document.getElementById('weekNumberText').textContent = appState.weekNumber;
+      document.getElementById('dailyProgressText').textContent = `${todayStats.percent}%`;
+      document.getElementById('dailyProgressBar').style.width = `${todayStats.percent}%`;
+      document.getElementById('weeklyProgressText').textContent = `${weeklyPercent}%`;
+      document.getElementById('weeklyProgressBar').style.width = `${weeklyPercent}%`;
+      document.getElementById('daySetsCounter').textContent = `${todayStats.done} / ${todayStats.total}`;
+
+      const nav = document.getElementById('daySelector');
+      nav.innerHTML = '';
+
+      ROUTINE_TEMPLATE.forEach(day => {
+        const isSelected = day.id === appState.selectedDayId;
+        const stats = perDay[day.id];
+        const isComplete = stats.percent === 100 && stats.total > 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition active:scale-95 ${
+          isSelected
+            ? 'bg-cyan-500/15 border-cyan-400 text-white shadow-sm'
+            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold tracking-wide ${isSelected ? 'text-cyan-300' : ''}">${day.short}</span>
+          <div class="w-6 h-1 bg-slate-800 rounded-full mt-1 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${
+              isComplete ? 'bg-emerald-400' : isSelected ? 'bg-cyan-400' : 'bg-slate-600'
+            }" style="width: ${stats.percent}%"></div>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (holdTimerState.isRunning) {
+            stopHoldTimer(true);
+          }
+          appState.selectedDayId = day.id;
+          renderAll();
+        });
+
+        nav.appendChild(btn);
+      });
+    }
+
+    /**
+     * RENDERIZA MODO READAPTACIÓN 75–80%
+     */
+    function renderReadaptationUI() {
+      const toggleBtn = document.getElementById('toggleReadaptation');
+      const knob = document.getElementById('toggleReadaptationKnob');
+      const details = document.getElementById('readaptationDetails');
+      const card = document.getElementById('readaptationCard');
+
+      toggleBtn.setAttribute('aria-checked', String(appState.readaptationMode));
+
+      if (appState.readaptationMode) {
+        toggleBtn.classList.remove('bg-slate-800');
+        toggleBtn.classList.add('bg-amber-500');
+        knob.classList.remove('translate-x-0', 'bg-slate-300');
+        knob.classList.add('translate-x-5', 'bg-slate-950');
+        details.classList.remove('hidden');
+        card.classList.add('border-amber-500/45');
+      } else {
+        toggleBtn.classList.add('bg-slate-800');
+        toggleBtn.classList.remove('bg-amber-500');
+        knob.classList.add('translate-x-0', 'bg-slate-300');
+        knob.classList.remove('translate-x-5', 'bg-slate-950');
+        details.classList.add('hidden');
+        card.classList.remove('border-amber-500/45');
+      }
+    }
+
+    function calcReadaptationRange(weightVal) {
+      const num = parseFloat(weightVal);
+      if (isNaN(num) || num <= 0) return null;
+      const low = Math.round((num * 0.75) * 2) / 2;
+      const high = Math.round((num * 0.80) * 2) / 2;
+      return low === high ? `${low} kg` : `${low}–${high} kg`;
+    }
+
+    /**
+     * RENDERIZA CHECKLIST POST-BREAKING & CALENTAMIENTO ARTICULAR
+     */
+    function renderPreChecklistUI() {
+      const dayData = appState.days[appState.selectedDayId];
+      const body = document.getElementById('preWorkoutChecklistBody');
+      const chevron = document.getElementById('preCheckChevron');
+      const btn = document.getElementById('btnTogglePreChecklist');
+
+      btn.setAttribute('aria-expanded', String(appState.preChecklistOpen));
+      if (appState.preChecklistOpen) {
+        body.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+
+      const inputs = document.querySelectorAll('.precheck-input');
+      let doneCount = 0;
+      inputs.forEach((inp, idx) => {
+        const checked = Boolean(dayData.preChecks[idx]);
+        inp.checked = checked;
+        if (checked) doneCount++;
+      });
+
+      const badge = document.getElementById('preCheckBadge');
+      badge.textContent = `${doneCount}/4`;
+      badge.className = `px-2 py-0.5 rounded-md text-[11px] font-extrabold tabular-nums ${
+        doneCount === 4
+          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
+          : 'bg-slate-800 text-slate-300'
+      }`;
+    }
+
+    /**
+     * ==================== CRONÓMETRO INTEGRADO DE HOLD (VIOLETA) ====================
+     */
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
+
+    function getHoldVisualValues(exId, targetSec) {
+      const isThisActive = holdTimerState.activeExId === exId && holdTimerState.phase !== 'idle';
+      if (!isThisActive) {
+        return {
+          displayText: `${targetSec}s`,
+          phaseText: 'LISTO',
+          phaseClass: 'text-violet-300 bg-violet-500/15 border-violet-500/35',
+          strokeColor: '#8b5cf6',
+          dashOffset: 0,
+          btnText: 'Iniciar',
+          isRunning: false
+        };
+      }
+
+      if (holdTimerState.phase === 'prep') {
+        const pct = holdTimerState.remainingSeconds / 3;
+        return {
+          displayText: `${holdTimerState.remainingSeconds}s`,
+          phaseText: 'PREP 3S',
+          phaseClass: 'text-amber-300 bg-amber-500/20 border-amber-500/40',
+          strokeColor: '#f59e0b',
+          dashOffset: RING_CIRCUMFERENCE * (1 - pct),
+          btnText: holdTimerState.isRunning ? 'Pausar' : 'Reanudar',
+          isRunning: holdTimerState.isRunning
+        };
+      }
+
+      if (holdTimerState.phase === 'finished') {
+        return {
+          displayText: '0s',
+          phaseText: '¡HECHO!',
+          phaseClass: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/40',
+          strokeColor: '#10b981',
+          dashOffset: RING_CIRCUMFERENCE,
+          btnText: 'Iniciar',
+          isRunning: false
+        };
+      }
+
+      const pct = holdTimerState.totalSeconds > 0
+        ? Math.max(0, Math.min(1, holdTimerState.remainingSeconds / holdTimerState.totalSeconds))
+        : 0;
+      return {
+        displayText: `${holdTimerState.remainingSeconds}s`,
+        phaseText: 'HOLD ACTIVO',
+        phaseClass: 'text-violet-200 bg-violet-500/25 border-violet-400/50',
+        strokeColor: '#8b5cf6',
+        dashOffset: RING_CIRCUMFERENCE * (1 - pct),
+        btnText: holdTimerState.isRunning ? 'Pausar' : 'Reanudar',
+        isRunning: holdTimerState.isRunning
+      };
+    }
+
+    function updateHoldWidgetDOM(exId) {
+      const dayData = appState.days[appState.selectedDayId];
+      const exState = dayData?.exercises[exId];
+      if (!exState) return;
+
+      const vis = getHoldVisualValues(exId, exState.holdSeconds);
+      const displayEl = document.getElementById(`holdDisplay_${exId}`);
+      const ringEl = document.getElementById(`holdRing_${exId}`);
+      const phaseEl = document.getElementById(`holdPhase_${exId}`);
+      const btnLabelEl = document.getElementById(`holdBtnLabel_${exId}`);
+      const iconPlayEl = document.getElementById(`holdIconPlay_${exId}`);
+      const iconPauseEl = document.getElementById(`holdIconPause_${exId}`);
+
+      if (displayEl) displayEl.textContent = vis.displayText;
+      if (ringEl) {
+        ringEl.style.strokeDashoffset = vis.dashOffset;
+        ringEl.style.stroke = vis.strokeColor;
+      }
+      if (phaseEl) {
+        phaseEl.textContent = vis.phaseText;
+        phaseEl.className = `text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border ${vis.phaseClass}`;
+      }
+      if (btnLabelEl) btnLabelEl.textContent = vis.btnText;
+      if (iconPlayEl && iconPauseEl) {
+        if (vis.isRunning) {
+          iconPlayEl.classList.add('hidden');
+          iconPauseEl.classList.remove('hidden');
+        } else {
+          iconPlayEl.classList.remove('hidden');
+          iconPauseEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function stopHoldTimer(resetToIdle = false) {
+      clearInterval(holdTimerState.intervalId);
+      const prevExId = holdTimerState.activeExId;
+      holdTimerState.isRunning = false;
+      if (resetToIdle) {
+        holdTimerState.phase = 'idle';
+        holdTimerState.activeExId = null;
+      }
+      if (prevExId) updateHoldWidgetDOM(prevExId);
+    }
+
+    function startOrToggleHoldTimer(dayId, exObj) {
+      const exState = appState.days[dayId].exercises[exObj.id];
+
+      // Pausar descanso flotante si estaba activo
+      if (restTimerState.isRunning) {
+        restTimerState.isRunning = false;
+        clearInterval(restTimerState.intervalId);
+        updateRestTimerUI();
+      }
+
+      if (holdTimerState.activeExId && holdTimerState.activeExId !== exObj.id) {
+        stopHoldTimer(true);
+      }
+
+      // Pausar si ya está corriendo
+      if (holdTimerState.activeExId === exObj.id && holdTimerState.isRunning) {
+        holdTimerState.isRunning = false;
+        clearInterval(holdTimerState.intervalId);
+        updateHoldWidgetDOM(exObj.id);
+        return;
+      }
+
+      // Reanudar si estaba pausado
+      if (
+        holdTimerState.activeExId === exObj.id &&
+        !holdTimerState.isRunning &&
+        (holdTimerState.phase === 'prep' || holdTimerState.phase === 'hold') &&
+        holdTimerState.remainingSeconds > 0
+      ) {
+        holdTimerState.isRunning = true;
+        updateHoldWidgetDOM(exObj.id);
+        runHoldInterval(dayId, exObj);
+        return;
+      }
+
+      // Arrancar desde cero
+      holdTimerState.activeExId = exObj.id;
+      holdTimerState.dayId = dayId;
+      holdTimerState.totalSeconds = exState.holdSeconds;
+      holdTimerState.isRunning = true;
+
+      if (exState.prepEnabled) {
+        holdTimerState.phase = 'prep';
+        holdTimerState.remainingSeconds = 3;
+        playToneSequence('prepTick');
+      } else {
+        holdTimerState.phase = 'hold';
+        holdTimerState.remainingSeconds = exState.holdSeconds;
+        playToneSequence('holdStart');
+      }
+
+      updateHoldWidgetDOM(exObj.id);
+      runHoldInterval(dayId, exObj);
+    }
+
+    function runHoldInterval(dayId, exObj) {
+      clearInterval(holdTimerState.intervalId);
+      holdTimerState.intervalId = setInterval(() => {
+        if (!holdTimerState.isRunning) return;
+
+        if (holdTimerState.phase === 'prep') {
+          holdTimerState.remainingSeconds--;
+          if (holdTimerState.remainingSeconds > 0) {
+            playToneSequence('prepTick');
+            updateHoldWidgetDOM(exObj.id);
+          } else {
+            const exState = appState.days[dayId].exercises[exObj.id];
+            holdTimerState.phase = 'hold';
+            holdTimerState.totalSeconds = exState.holdSeconds;
+            holdTimerState.remainingSeconds = exState.holdSeconds;
+            playToneSequence('holdStart');
+            if (navigator.vibrate) navigator.vibrate(120);
+            updateHoldWidgetDOM(exObj.id);
+          }
+          return;
+        }
+
+        if (holdTimerState.phase === 'hold') {
+          if (holdTimerState.remainingSeconds > 0) {
+            holdTimerState.remainingSeconds--;
+            updateHoldWidgetDOM(exObj.id);
+          }
+
+          if (holdTimerState.remainingSeconds === 0) {
+            holdTimerState.isRunning = false;
+            holdTimerState.phase = 'finished';
+            clearInterval(holdTimerState.intervalId);
+            playToneSequence('complete');
+            if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+            updateHoldWidgetDOM(exObj.id);
+
+            const exState = appState.days[dayId].exercises[exObj.id];
+            const nextPendingSet = exState?.sets.find(s => !s.done);
+            if (nextPendingSet) {
+              nextPendingSet.done = true;
+              if (/^\d+s$/i.test(nextPendingSet.reps.trim()) || !nextPendingSet.reps.trim()) {
+                nextPendingSet.reps = `${exState.holdSeconds}s`;
+              }
+              saveState();
+              renderHeaderAndTabs();
+              renderSelectedDay();
+              showToast(`✓ ${exState.holdSeconds}s completados — Serie marcada`);
+              startRestTimer(exObj.restSeconds, exObj.name);
+            } else {
+              showToast(`✓ Tiempo terminado (${exState.holdSeconds}s)`);
+              startRestTimer(exObj.restSeconds, exObj.name);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function resetHoldTimerForExercise(exId) {
+      if (holdTimerState.activeExId === exId) {
+        stopHoldTimer(true);
+      } else {
+        updateHoldWidgetDOM(exId);
+      }
+    }
+
+    /**
+     * DEVUELVE EL HTML DE LOS BADGES COLOREADOS DE CADA EJERCICIO
+     */
+    function renderBadgesHtml(badges) {
+      if (!Array.isArray(badges) || badges.length === 0) return '';
+      return badges
+        .map(b => {
+          if (b === 'SUPERSERIE') {
+            return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              🔥 SUPERSERIE
+            </span>`;
+          }
+          if (b === 'POR TIEMPO') {
+            return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40">
+              ⏱️ POR TIEMPO
+            </span>`;
+          }
+          if (b === 'NUEVO') {
+            return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+              ✨ NUEVO
+            </span>`;
+          }
+          if (b === 'MUÑECAS') {
+            return `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">
+              🖐️ MUÑECAS
+            </span>`;
+          }
+          return '';
+        })
+        .join('');
+    }
+
+    /**
+     * RENDERIZA EL DÍA SELECCIONADO CON TODAS SUS TARJETAS DE EJERCICIO
+     */
+    function renderSelectedDay() {
+      const dayTemplate = ROUTINE_TEMPLATE.find(d => d.id === appState.selectedDayId) || ROUTINE_TEMPLATE[0];
+      const dayData = appState.days[dayTemplate.id];
+
+      document.getElementById('dayBadge').textContent = dayTemplate.name;
+      document.getElementById('dayTitle').textContent = dayTemplate.title;
+      document.getElementById('daySubtitle').textContent = dayTemplate.subtitle;
+
+      const timedCount = dayTemplate.exercises.filter(e => e.timed).length;
+      document.getElementById('dayTimedBadge').textContent = `⏱️ ${timedCount} ${timedCount === 1 ? 'hold' : 'holds'}`;
+
+      const hasSuperset = dayTemplate.exercises.some(e => e.isSuperset);
+      const supBadge = document.getElementById('daySupersetBadge');
+      if (hasSuperset) {
+        supBadge.classList.remove('hidden');
+      } else {
+        supBadge.classList.add('hidden');
+      }
+
+      document.getElementById('dayNotesInput').value = dayData.notes || '';
+
+      const container = document.getElementById('exercisesContainer');
+      container.innerHTML = '';
+
+      dayTemplate.exercises.forEach((ex, exIndex) => {
+        const exState = dayData.exercises[ex.id];
+        const sets = exState.sets;
+        const doneCount = sets.filter(s => s.done).length;
+        const allDone = doneCount === sets.length && sets.length > 0;
+
+        // Sugerencia de carga 75-80% si Modo Readaptación está activo
+        const firstWeight = sets.find(s => parseFloat(s.weight) > 0)?.weight || '';
+        const readaptSuggestion = appState.readaptationMode && !ex.isSuperset
+          ? calcReadaptationRange(firstWeight)
+          : null;
+
+        // Estilo de borde de tarjeta según categoría
+        let cardBorderClass = 'bg-slate-900/95 border-slate-800';
+        if (allDone) {
+          cardBorderClass = 'bg-slate-900/95 border-emerald-500/45';
+        } else if (ex.isSuperset) {
+          cardBorderClass = 'bg-slate-900/95 border-rose-500/45 glow-superset';
+        } else if (ex.timed) {
+          cardBorderClass = 'bg-slate-900/95 border-violet-500/40';
+        }
+
+        const card = document.createElement('article');
+        card.className = `rounded-2xl border transition-all p-4 ${cardBorderClass}`;
+
+        // Fila superior de número + badges + meta
+        const topMetaHtml = `
+          <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-black ${
+              allDone
+                ? 'bg-emerald-400 text-slate-950'
+                : ex.isSuperset
+                ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300'
+                : 'bg-slate-800 border border-slate-700 text-cyan-300'
+            }">
+              ${exIndex + 1}
+            </span>
+            ${renderBadgesHtml(ex.badges)}
+            <span class="text-[11px] font-bold text-slate-400">
+              ${ex.setsCount} × ${ex.targetReps}
+            </span>
+          </div>
+        `;
+
+        // Banner visual especial para Superserie Antagonista (Coral/Pink)
+        const supersetBannerHtml = ex.isSuperset
+          ? `
+            <div class="mt-2.5 rounded-xl bg-gradient-to-r from-rose-500/15 to-pink-500/10 border border-rose-500/35 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 font-bold text-rose-200 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 text-[10px] font-extrabold">A</span>
+                <span>Abductor 15 reps</span>
+                <span class="text-rose-400 font-black">→ SIN DESCANSO →</span>
+                <span class="px-1.5 py-0.5 rounded bg-pink-500/25 text-pink-300 text-[10px] font-extrabold">B</span>
+                <span>Aductor 15 reps</span>
+              </div>
+            </div>
+          `
+          : '';
+
+        // Panel integrado de Cronómetro de Hold (Violeta) para ejercicios timed: true
+        let holdModuleHtml = '';
+        if (ex.timed) {
+          const vis = getHoldVisualValues(ex.id, exState.holdSeconds);
+          holdModuleHtml = `
+            <div class="mt-3 rounded-xl bg-slate-950/90 border border-violet-500/40 p-3 space-y-3 glow-violet">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-violet-300">
+                    Cronómetro de Hold
+                  </span>
+                </div>
+                <span id="holdPhase_${ex.id}" class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border ${vis.phaseClass}">
+                  ${vis.phaseText}
+                </span>
+              </div>
+
+              <!-- Anillo visual + Ajuste -5s / +5s -->
+              <div class="flex items-center justify-between gap-3">
+                <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" stroke="#1e293b" stroke-width="5" fill="none" />
+                    <circle
+                      id="holdRing_${ex.id}"
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      stroke="${vis.strokeColor}"
+                      stroke-width="5"
+                      stroke-linecap="round"
+                      fill="none"
+                      stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}"
+                      stroke-dashoffset="${vis.dashOffset.toFixed(2)}"
+                      style="transition: stroke-dashoffset 0.25s linear, stroke 0.2s ease;"
+                    />
+                  </svg>
+                  <span id="holdDisplay_${ex.id}" class="absolute text-sm font-black text-white tabular-nums">
+                    ${vis.displayText}
+                  </span>
+                </div>
+
+                <div class="flex-1 bg-slate-900/90 border border-slate-800 rounded-xl p-2 flex items-center justify-between gap-1.5">
+                  <button
+                    type="button"
+                    data-hold-adjust="${ex.id}"
+                    data-delta="-5"
+                    aria-label="Restar 5 segundos"
+                    class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 active:scale-90 transition"
+                  >
+                    -5s
+                  </button>
+                  <div class="text-center">
+                    <div class="text-xs sm:text-sm font-black text-violet-300 tabular-nums">${exState.holdSeconds}s</div>
+                    <div class="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Meta Hold</div>
+                  </div>
+                  <button
+                    type="button"
+                    data-hold-adjust="${ex.id}"
+                    data-delta="5"
+                    aria-label="Sumar 5 segundos"
+                    class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-violet-300 active:scale-90 transition"
+                  >
+                    +5s
+                  </button>
+                </div>
+              </div>
+
+              <!-- Toggle 3s Prep -->
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-300">
+                  <input
+                    type="checkbox"
+                    data-hold-prep="${ex.id}"
+                    ${exState.prepEnabled ? 'checked' : ''}
+                    class="w-4 h-4 rounded accent-violet-500 cursor-pointer"
+                  />
+                  <span><strong>3s Prep</strong> (cuenta previa con pitido para posicionarte)</span>
+                </label>
+              </div>
+
+              <!-- Botones Iniciar / Pausar y Reiniciar -->
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-hold-toggle="${ex.id}"
+                  class="col-span-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 hover:from-violet-500 hover:to-violet-400 text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-violet-500/25 active:scale-95 transition"
+                >
+                  <svg id="holdIconPlay_${ex.id}" class="w-4 h-4 ${vis.isRunning ? 'hidden' : ''}" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  <svg id="holdIconPause_${ex.id}" class="w-4 h-4 ${vis.isRunning ? '' : 'hidden'}" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                  </svg>
+                  <span id="holdBtnLabel_${ex.id}">${vis.btnText}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-hold-reset="${ex.id}"
+                  class="col-span-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1 active:scale-95 transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" />
+                  </svg>
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Cabecera de columnas de series
+        const weightColLabel = ex.isSuperset ? 'Pesos (Abd/Adu)' : 'Peso (kg)';
+        const weightPlaceholder = ex.weightPlaceholder || '0 kg';
+        const weightInputType = ex.isSuperset ? 'text' : 'number';
+        const weightInputMode = ex.isSuperset ? 'text' : 'decimal';
+
+        const tableHeaderHtml = `
+          <div class="grid grid-cols-12 gap-2 items-center mt-3.5 mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div class="col-span-2">Serie</div>
+            <div class="col-span-4 text-center">${weightColLabel}</div>
+            <div class="col-span-4 text-center">Reps / Tiempo</div>
+            <div class="col-span-2 text-right">Hecho</div>
+          </div>
+        `;
+
+        // Filas individuales de series
+        const setsRowsHtml = sets
+          .map((sObj, sIdx) => {
+            return `
+              <div class="grid grid-cols-12 gap-2 items-center p-1.5 rounded-xl transition ${
+                sObj.done
+                  ? 'bg-emerald-500/10 border border-emerald-500/40'
+                  : 'bg-slate-950/80 border border-slate-800'
+              }">
+                <div class="col-span-2 pl-1.5">
+                  <span class="text-xs font-extrabold ${
+                    sObj.done ? 'text-emerald-400' : 'text-slate-400'
+                  }">S${sIdx + 1}</span>
+                </div>
+
+                <div class="col-span-4">
+                  <input
+                    type="${weightInputType}"
+                    ${!ex.isSuperset ? 'step="0.5" min="0"' : ''}
+                    inputmode="${weightInputMode}"
+                    data-ex-id="${ex.id}"
+                    data-set-idx="${sIdx}"
+                    data-field="weight"
+                    value="${escapeHtml(sObj.weight)}"
+                    placeholder="${escapeHtml(weightPlaceholder)}"
+                    aria-label="Peso serie ${sIdx + 1}"
+                    class="set-input w-full py-2.5 px-2 rounded-lg bg-slate-900 border border-slate-800 focus:border-cyan-400 focus:outline-none text-center text-xs sm:text-sm font-bold text-white placeholder-slate-600 tabular-nums"
+                  />
+                </div>
+
+                <div class="col-span-4">
+                  <input
+                    type="text"
+                    data-ex-id="${ex.id}"
+                    data-set-idx="${sIdx}"
+                    data-field="reps"
+                    value="${escapeHtml(sObj.reps)}"
+                    placeholder="${escapeHtml(ex.targetReps)}"
+                    aria-label="Repeticiones o tiempo serie ${sIdx + 1}"
+                    class="set-input w-full py-2.5 px-2 rounded-lg bg-slate-900 border border-slate-800 focus:border-cyan-400 focus:outline-none text-center text-xs sm:text-sm font-semibold text-slate-200 placeholder-slate-600 tabular-nums"
+                  />
+                </div>
+
+                <div class="col-span-2 flex justify-end">
+                  <button
+                    type="button"
+                    data-toggle-set="${ex.id}"
+                    data-set-idx="${sIdx}"
+                    data-rest="${ex.restSeconds}"
+                    data-ex-name="${escapeHtml(ex.name)}"
+                    aria-pressed="${sObj.done}"
+                    aria-label="Marcar serie ${sIdx + 1} completada"
+                    class="w-11 h-11 rounded-xl flex items-center justify-center transition active:scale-90 ${
+                      sObj.done
+                        ? 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/25'
+                        : 'bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400'
+                    }"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Sección colapsable de Técnica + Nota de Máquina + Botones Autorregulación (-1 serie / +1 serie)
+        const footerHtml = `
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-2.5">
+            <!-- Botón colapsable de técnica & nota de máquina -->
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 overflow-hidden">
+              <button
+                type="button"
+                data-toggle-cue="${ex.id}"
+                aria-expanded="${exState.cueOpen}"
+                class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-900/70 transition"
+              >
+                <span class="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5 truncate">
+                  <span>⚡</span>
+                  <span>Técnica &amp; Ajuste de Máquina</span>
+                  ${exState.note.trim() ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">Nota guardada</span>' : ''}
+                </span>
+                <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${exState.cueOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div class="${exState.cueOpen ? '' : 'hidden'} px-3 pb-2.5 pt-1 border-t border-slate-800/70 space-y-2">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  ${escapeHtml(ex.cue)}
+                </p>
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 focus-within:border-amber-400/60 rounded-lg px-2.5 py-1.5">
+                  <span class="text-xs text-amber-400 shrink-0">⚙️</span>
+                  <input
+                    type="text"
+                    data-ex-note="${ex.id}"
+                    value="${escapeHtml(exState.note)}"
+                    placeholder="${ex.isSuperset ? 'Ej. Abductor 35 kg / Aductor 30 kg, asiento en 2...' : 'Ajuste de máquina, agarre o nota personal...'}"
+                    aria-label="Nota de máquina para ${escapeHtml(ex.name)}"
+                    class="ex-note-input w-full bg-transparent text-xs text-slate-200 placeholder-slate-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Pie: descanso + autorregulación series -->
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>Descanso: <strong class="text-cyan-400">${ex.restSeconds}s</strong></span>
+              <div class="flex items-center gap-1.5">
+                ${
+                  sets.length > 1
+                    ? `<button type="button" data-remove-set="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-slate-400 hover:text-amber-400 transition active:scale-95">
+                        -1 serie
+                      </button>`
+                    : ''
+                }
+                <button type="button" data-add-set="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-slate-300 hover:text-cyan-400 transition active:scale-95">
+                  +1 serie
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              ${topMetaHtml}
+              <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">
+                ${ex.name}
+              </h3>
+            </div>
+
+            <!-- Botón iniciar descanso rápido -->
+            <button
+              type="button"
+              data-start-rest="${ex.restSeconds}"
+              data-ex-name="${escapeHtml(ex.name)}"
+              title="Iniciar descanso de ${ex.restSeconds}s"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400/50 text-xs font-bold text-slate-300 hover:text-cyan-300 flex items-center gap-1 transition active:scale-95"
+            >
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path stroke-linecap="round" d="M12 9v4l2 2M9 2h6"></path>
+              </svg>
+              <span class="tabular-nums">${ex.restSeconds}s</span>
+            </button>
+          </div>
+
+          ${
+            readaptSuggestion
+              ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[11px] font-bold text-amber-300">
+                  <span>🎯 Readaptación 75–80%:</span>
+                  <span class="text-amber-400">${readaptSuggestion}</span>
+                </div>`
+              : ''
+          }
+
+          ${supersetBannerHtml}
+          ${holdModuleHtml}
+          ${tableHeaderHtml}
+          <div class="space-y-2">${setsRowsHtml}</div>
+          ${footerHtml}
+        `;
+
+        container.appendChild(card);
+      });
+
+      bindCardEvents(dayTemplate);
+    }
+
+    /**
+     * VINCULA EVENTOS DINÁMICOS DE LAS TARJETAS
+     */
+    function bindCardEvents(dayTemplate) {
+      const dayData = appState.days[dayTemplate.id];
+
+      // Toggle colapsable de técnica & nota de máquina
+      document.querySelectorAll('[data-toggle-cue]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.toggleCue;
+          if (dayData.exercises[exId]) {
+            dayData.exercises[exId].cueOpen = !dayData.exercises[exId].cueOpen;
+            saveState();
+            renderSelectedDay();
+          }
+        });
+      });
+
+      // Inputs peso y reps/tiempo
+      document.querySelectorAll('.set-input').forEach(input => {
+        input.addEventListener('input', e => {
+          const exId = e.target.dataset.exId;
+          const sIdx = parseInt(e.target.dataset.setIdx, 10);
+          const field = e.target.dataset.field;
+          if (dayData.exercises[exId] && dayData.exercises[exId].sets[sIdx]) {
+            dayData.exercises[exId].sets[sIdx][field] = e.target.value;
+            saveState();
+          }
+        });
+
+        input.addEventListener('blur', e => {
+          if (appState.readaptationMode && e.target.dataset.field === 'weight') {
+            renderSelectedDay();
+          }
+        });
+      });
+
+      // Nota de máquina / personal por ejercicio
+      document.querySelectorAll('.ex-note-input').forEach(input => {
+        input.addEventListener('input', e => {
+          const exId = e.target.dataset.exNote;
+          if (dayData.exercises[exId]) {
+            dayData.exercises[exId].note = e.target.value;
+            saveState();
+          }
+        });
+      });
+
+      // Marcar serie completada -> dispara Temporizador Flotante de Descanso
+      document.querySelectorAll('[data-toggle-set]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const button = e.currentTarget;
+          const exId = button.dataset.toggleSet;
+          const sIdx = parseInt(button.dataset.setIdx, 10);
+          const restSecs = parseInt(button.dataset.rest, 10) || 60;
+          const exName = button.dataset.exName || 'Descanso';
+
+          const setItem = dayData.exercises[exId].sets[sIdx];
+          setItem.done = !setItem.done;
+          saveState();
+
+          renderHeaderAndTabs();
+          renderSelectedDay();
+
+          if (setItem.done) {
+            startRestTimer(restSecs, exName);
+          }
+        });
+      });
+
+      // Botón iniciar descanso rápido
+      document.querySelectorAll('[data-start-rest]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const secs = parseInt(e.currentTarget.dataset.startRest, 10) || 60;
+          const exName = e.currentTarget.dataset.exName || 'Descanso';
+          startRestTimer(secs, exName);
+        });
+      });
+
+      // Autorregulación +1 serie
+      document.querySelectorAll('[data-add-set]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.addSet;
+          const sets = dayData.exercises[exId].sets;
+          const last = sets[sets.length - 1] || { weight: '', reps: '' };
+          sets.push({
+            weight: last.weight,
+            reps: last.reps,
+            done: false
+          });
+          saveState();
+          renderHeaderAndTabs();
+          renderSelectedDay();
+          showToast('+1 serie añadida');
+        });
+      });
+
+      // Autorregulación -1 serie
+      document.querySelectorAll('[data-remove-set]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.removeSet;
+          const sets = dayData.exercises[exId].sets;
+          if (sets.length > 1) {
+            sets.pop();
+            saveState();
+            renderHeaderAndTabs();
+            renderSelectedDay();
+            showToast('-1 serie (autorregulación)');
+          }
+        });
+      });
+
+      // Cronómetro Hold: -5s / +5s
+      document.querySelectorAll('[data-hold-adjust]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.holdAdjust;
+          const delta = parseInt(e.currentTarget.dataset.delta, 10);
+          const exState = dayData.exercises[exId];
+          if (!exState) return;
+
+          exState.holdSeconds = Math.max(5, exState.holdSeconds + delta);
+          saveState();
+
+          if (holdTimerState.activeExId === exId) {
+            stopHoldTimer(true);
+          }
+          renderSelectedDay();
+        });
+      });
+
+      // Toggle 3s Prep
+      document.querySelectorAll('[data-hold-prep]').forEach(chk => {
+        chk.addEventListener('change', e => {
+          const exId = e.target.dataset.holdPrep;
+          if (dayData.exercises[exId]) {
+            dayData.exercises[exId].prepEnabled = e.target.checked;
+            saveState();
+          }
+        });
+      });
+
+      // Iniciar / Pausar Hold
+      document.querySelectorAll('[data-hold-toggle]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.holdToggle;
+          const exObj = dayTemplate.exercises.find(item => item.id === exId);
+          if (exObj) {
+            startOrToggleHoldTimer(dayTemplate.id, exObj);
+          }
+        });
+      });
+
+      // Reiniciar Hold
+      document.querySelectorAll('[data-hold-reset]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.holdReset;
+          resetHoldTimerForExercise(exId);
+        });
+      });
+    }
+
+    /**
+     * ==================== TEMPORIZADOR FLOTANTE DE DESCANSO ====================
+     */
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateRestTimerUI() {
+      const bar = document.getElementById('restTimerBar');
+      const card = document.getElementById('restTimerCard');
+      const display = document.getElementById('restDisplay');
+      const progress = document.getElementById('restProgressBar');
+      const label = document.getElementById('restExerciseLabel');
+      const finishedBadge = document.getElementById('restFinishedBadge');
+      const statusDot = document.getElementById('restStatusDot');
+      const iconPause = document.getElementById('iconRestPause');
+      const iconPlay = document.getElementById('iconRestPlay');
+
+      bar.classList.remove('hidden');
+      label.textContent = `Descanso • ${restTimerState.label}`;
+      display.textContent = formatMMSS(restTimerState.remainingSeconds);
+
+      const pct = restTimerState.totalSeconds > 0
+        ? Math.max(0, Math.min(100, (restTimerState.remainingSeconds / restTimerState.totalSeconds) * 100))
+        : 0;
+      progress.style.width = `${pct}%`;
+
+      if (restTimerState.remainingSeconds === 0) {
+        finishedBadge.classList.remove('hidden');
+        card.classList.remove('border-cyan-500/50', 'glow-cyan');
+        card.classList.add('border-emerald-400', 'glow-emerald');
+        statusDot.classList.remove('bg-cyan-400');
+        statusDot.classList.add('bg-emerald-400');
+      } else {
+        finishedBadge.classList.add('hidden');
+        card.classList.add('border-cyan-500/50', 'glow-cyan');
+        card.classList.remove('border-emerald-400', 'glow-emerald');
+        statusDot.classList.add('bg-cyan-400');
+        statusDot.classList.remove('bg-emerald-400');
+      }
+
+      if (restTimerState.isRunning) {
+        iconPause.classList.remove('hidden');
+        iconPlay.classList.add('hidden');
+      } else {
+        iconPause.classList.add('hidden');
+        iconPlay.classList.remove('hidden');
+      }
+    }
+
+    function runRestInterval() {
+      clearInterval(restTimerState.intervalId);
+      restTimerState.intervalId = setInterval(() => {
+        if (!restTimerState.isRunning) return;
+        if (restTimerState.remainingSeconds > 0) {
+          restTimerState.remainingSeconds--;
+          updateRestTimerUI();
+
+          if (restTimerState.remainingSeconds === 0) {
+            restTimerState.isRunning = false;
+            clearInterval(restTimerState.intervalId);
+            updateRestTimerUI();
+            playToneSequence('complete');
+            if (navigator.vibrate) {
+              navigator.vibrate([220, 100, 220]);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function startRestTimer(seconds, label = 'Descanso entre series') {
+      if (holdTimerState.isRunning) {
+        stopHoldTimer(false);
+      }
+      restTimerState.totalSeconds = seconds;
+      restTimerState.remainingSeconds = seconds;
+      restTimerState.label = label;
+      restTimerState.isRunning = true;
+      updateRestTimerUI();
+      runRestInterval();
+    }
+
+    /**
+     * GENERA EL RESUMEN EN TEXTO PLANO PARA BACKUP / COPIAR
+     */
+    function buildWeeklySummaryText() {
+      const { weeklyPercent } = calculateProgress();
+      const lines = [
+        `⚡ POWERMOVES & GYM TRACKER PRO — SEMANA ${appState.weekNumber}`,
+        `Breaking 7–9 AM • Pesas 10 AM (45–55 min) • Progreso Semanal: ${weeklyPercent}%`,
+        `==================================================`
+      ];
+
+      ROUTINE_TEMPLATE.forEach(day => {
+        const dData = appState.days[day.id];
+        lines.push(`\n📅 ${day.name} — ${day.title}`);
+        day.exercises.forEach((ex, i) => {
+          const exState = dData.exercises[ex.id];
+          const sets = exState.sets || [];
+          const doneCount = sets.filter(s => s.done).length;
+          const holdTag = ex.timed ? ` [Hold objetivo: ${exState.holdSeconds}s]` : '';
+          const setsStr = sets
+            .map((s, idx) => `S${idx + 1}: ${s.weight ? s.weight + (ex.isSuperset ? '' : 'kg') : '-'} × ${s.reps || ex.targetReps}${s.done ? '✓' : ''}`)
+            .join(' | ');
+          lines.push(`  ${i + 1}. ${ex.name}${holdTag} [${doneCount}/${sets.length}] -> ${setsStr}`);
+          if (exState.note && exState.note.trim()) {
+            lines.push(`     ⚙️ Ajuste/Nota: ${exState.note.trim()}`);
+          }
+        });
+        if (dData.notes && dData.notes.trim()) {
+          lines.push(`  🗒️ Notas sesión: ${dData.notes.trim()}`);
+        }
+      });
+
+      return lines.join('\n');
+    }
+
+    /**
+     * RENDERIZADO COMPLETO
+     */
+    function renderAll() {
+      renderHeaderAndTabs();
+      renderReadaptationUI();
+      renderPreChecklistUI();
+      renderSelectedDay();
+    }
+
+    /**
+     * EVENTOS GLOBALES AL INICIAR LA APLICACIÓN
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      // Switch Modo Readaptación 75-80%
+      document.getElementById('toggleReadaptation').addEventListener('click', () => {
+        appState.readaptationMode = !appState.readaptationMode;
+        saveState();
+        renderReadaptationUI();
+        renderSelectedDay();
+      });
+
+      // Calculadora rápida 75-80%
+      document.getElementById('calcHabitualWeight').addEventListener('input', e => {
+        const range = calcReadaptationRange(e.target.value);
+        document.getElementById('calcResultBadge').textContent = range
+          ? `75–80%: ${range}`
+          : '75–80%: -- kg';
+      });
+
+      // Colapsar / expandir checklist post-breaking
+      document.getElementById('btnTogglePreChecklist').addEventListener('click', () => {
+        appState.preChecklistOpen = !appState.preChecklistOpen;
+        saveState();
+        renderPreChecklistUI();
+      });
+
+      // Checkboxes post-breaking
+      document.querySelectorAll('.precheck-input').forEach((inp, idx) => {
+        inp.addEventListener('change', e => {
+          const dayData = appState.days[appState.selectedDayId];
+          dayData.preChecks[idx] = e.target.checked;
+          saveState();
+          renderPreChecklistUI();
+        });
+      });
+
+      // Bitácora general del día
+      let notesDebounce = null;
+      document.getElementById('dayNotesInput').addEventListener('input', e => {
+        const dayData = appState.days[appState.selectedDayId];
+        dayData.notes = e.target.value;
+        saveState();
+
+        const status = document.getElementById('notesSavedStatus');
+        status.classList.remove('opacity-0');
+        clearTimeout(notesDebounce);
+        notesDebounce = setTimeout(() => {
+          status.classList.add('opacity-0');
+        }, 1400);
+      });
+
+      // Controles Temporizador Flotante de Descanso
+      document.getElementById('btnOpenRestTimer').addEventListener('click', () => {
+        if (restTimerState.remainingSeconds <= 0) {
+          startRestTimer(60, 'Descanso Manual');
+        } else {
+          document.getElementById('restTimerBar').classList.remove('hidden');
+          updateRestTimerUI();
+        }
+      });
+
+      document.getElementById('btnRestMinus15').addEventListener('click', () => {
+        restTimerState.remainingSeconds = Math.max(0, restTimerState.remainingSeconds - 15);
+        updateRestTimerUI();
+      });
+
+      document.getElementById('btnRestPlus15').addEventListener('click', () => {
+        restTimerState.remainingSeconds += 15;
+        if (restTimerState.remainingSeconds > restTimerState.totalSeconds) {
+          restTimerState.totalSeconds = restTimerState.remainingSeconds;
+        }
+        updateRestTimerUI();
+      });
+
+      document.getElementById('btnRestToggle').addEventListener('click', () => {
+        if (restTimerState.remainingSeconds === 0) {
+          startRestTimer(restTimerState.totalSeconds || 60, restTimerState.label);
+          return;
+        }
+        restTimerState.isRunning = !restTimerState.isRunning;
+        if (restTimerState.isRunning) {
+          runRestInterval();
+        } else {
+          clearInterval(restTimerState.intervalId);
+        }
+        updateRestTimerUI();
+      });
+
+      document.getElementById('btnRestSkip').addEventListener('click', () => {
+        restTimerState.isRunning = false;
+        clearInterval(restTimerState.intervalId);
+        document.getElementById('restTimerBar').classList.add('hidden');
+      });
+
+      // Modal + Nueva Semana / Editar Semana
+      const modalNewWeek = document.getElementById('modalNewWeek');
+      function openWeekModal() {
+        const nextWeek = appState.weekNumber + 1;
+        document.getElementById('nextWeekNumberPreview').textContent = nextWeek;
+        document.getElementById('nextWeekBtnNum').textContent = nextWeek;
+        document.getElementById('inputManualWeekNumber').value = appState.weekNumber;
+        modalNewWeek.classList.remove('hidden');
+      }
+
+      document.getElementById('btnNewWeek').addEventListener('click', openWeekModal);
+      document.getElementById('btnEditWeekBadge').addEventListener('click', openWeekModal);
+
+      document.getElementById('btnCancelNewWeek').addEventListener('click', () => {
+        modalNewWeek.classList.add('hidden');
+      });
+
+      document.getElementById('btnSaveManualWeek').addEventListener('click', () => {
+        const val = parseInt(document.getElementById('inputManualWeekNumber').value, 10);
+        if (!isNaN(val) && val >= 1) {
+          appState.weekNumber = val;
+          saveState();
+          modalNewWeek.classList.add('hidden');
+          renderAll();
+          showToast(`Semana fijada en Semana ${appState.weekNumber} ✓`);
+        }
+      });
+
+      document.getElementById('btnConfirmNewWeek').addEventListener('click', () => {
+        if (holdTimerState.isRunning) stopHoldTimer(true);
+        ROUTINE_TEMPLATE.forEach(day => {
+          const dData = appState.days[day.id];
+          dData.preChecks = [false, false, false, false];
+          day.exercises.forEach(ex => {
+            dData.exercises[ex.id].sets.forEach(s => {
+              s.done = false;
+            });
+          });
+        });
+        appState.weekNumber += 1;
+        saveState();
+        modalNewWeek.classList.add('hidden');
+        renderAll();
+        showToast(`¡Semana ${appState.weekNumber} iniciada! Checks reiniciados ⚡`);
+      });
+
+      // Modal Backup / Exportar e Importar
+      const modalExport = document.getElementById('modalExport');
+      document.getElementById('btnExport').addEventListener('click', () => {
+        document.getElementById('exportSummaryText').value = buildWeeklySummaryText();
+        modalExport.classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseExport').addEventListener('click', () => {
+        modalExport.classList.add('hidden');
+      });
+
+      // Copiar resumen usando document.execCommand('copy') para compatibilidad total en iFrames
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const textarea = document.getElementById('exportSummaryText');
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast('Resumen copiado al portapapeles ✓');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
+      });
+
+      // Exportar JSON
+      document.getElementById('btnDownloadJson').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `powermoves_pro_semana${appState.weekNumber}_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup .JSON exportado ✓');
+      });
+
+      // Importar JSON
+      document.getElementById('inputRestoreJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (imported && imported.days) {
+              appState.weekNumber = imported.weekNumber || 2;
+              appState.readaptationMode = Boolean(imported.readaptationMode);
+              appState.preChecklistOpen = imported.preChecklistOpen !== undefined ? Boolean(imported.preChecklistOpen) : true;
+              appState.days = imported.days;
+              saveState();
+              loadState();
+              renderAll();
+              modalExport.classList.add('hidden');
+              showToast('Backup importado correctamente ✓');
+            } else {
+              showToast('Archivo JSON inválido');
+            }
+          } catch (err) {
+            showToast('Error al leer el archivo');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
